@@ -14,6 +14,7 @@ ESP32-S3 产生 STEP/DIR 脉冲，TMC2209 通过 UART 设置电流和细分，MT
 | 用途 | 文件 |
 | --- | --- |
 | Windows x64 上位机 | [WPDU.exe](https://github.com/DT-DT001/Stepper-Motor_Driver/releases/download/V1.0.0/WPDU.exe)，单文件运行，自带模拟模式 |
+| TMC2209 调试预设 | [六份 JSON 和对照方法](presets/README.md)，可直接导入 V1.0.0 上位机，分别比较运行电流、滞环和斩波参数 |
 | ESP32-S3 固件 | [WPDU-ESP32-S3-V1.0.0.zip](https://github.com/DT-DT001/Stepper-Motor_Driver/releases/download/V1.0.0/WPDU-ESP32-S3-V1.0.0.zip)，含引导程序、分区表、应用和烧录说明 |
 | 硬件设计 | [嘉立创 EDA 专业版工程](开源文件/工程文件/ProPrj_Stepper-Motor_Driver.epro2) · [原理图 PDF](开源文件/原理图/SCH_Stepper-Motor_Driver.pdf) · [PCB PDF](开源文件/生产文件/PCB_Drive-Sensor_Board.pdf) |
 | 生产资料 | [BOM](开源文件/生产文件/BOM_Drive-Sensor_Board.xlsx) · [Gerber](开源文件/生产文件/Gerber_Drive-Sensor_Board.zip) · [贴片坐标](开源文件/生产文件/PickAndPlace_Drive_Sensor_Board.xlsx) |
@@ -40,6 +41,8 @@ V1.0.0 支持混动。启动时默认固定 SpreadCycle。若 StealthChop 在 20
 3. 运动时查看右下角的实际斩波模式。选择「实测转速」波形，虚线标出上位机收到模式变化的时刻。驱动状态约每 150 ms 刷新一次，标记可能滞后，短暂变化也可能错过。导出 CSV 后可对照 `chopper` 和 `rpm`。
 
 TMC2209 按 STEP 频率自动切换，软管张力、回弹或失步可能让编码器测得的转速与脉冲折算值有差异。短行程可能在切换前就开始减速。若切换时有冲击，可降低切换转速。详见[阈值换算和限制](docs/tmc2209.md#混动模式)。
+
+如果切入 SpreadCycle 后一直有嘶声，降低切换转速会让这段声音更早出现。可用[斩波参数对照预设](presets/README.md)比较同一转速下的表现。导入会同时替换运动设置和驱动设置，请先核对电流、方向和行程。
 
 已在电机释放时通过 COM52 验证混动和固定模式的参数下发与状态回读。下图为 V1.0.0 的模拟模式设置页。
 

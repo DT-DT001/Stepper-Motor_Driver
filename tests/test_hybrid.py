@@ -1,5 +1,6 @@
 """Exercise the console's chopper modes offscreen, with no serial hardware."""
 import csv
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
 
 from desktop.app import Console
-from desktop.hybrid import switch_points
+from desktop.hybrid import chopper_name, switch_points
 from desktop.model import DEFAULTS, FIELDS, MOVE
 
 
@@ -56,6 +57,34 @@ class HybridTest(unittest.TestCase):
         self.preset.write_text(json.dumps(data), encoding="utf-8-sig")
         with patch("desktop.app.QFileDialog.getOpenFileName", return_value=(str(self.preset), "")):
             self.ui.load_btn.click()
+
+    def test_bundled_presets_require_apply_and_reach_spreadcycle(self):
+        root = Path(__file__).resolve().parents[1] / "presets"
+        for rpm, case in product((150, 180), "ABC"):
+            path = root / f"{rpm}rpm" / f"{case}.json"
+            with self.subTest(preset=path):
+                data = json.loads(path.read_text(encoding="utf-8-sig"))
+                with patch("desktop.app.QFileDialog.getOpenFileName", return_value=(str(path), "")):
+                    self.ui.load_btn.click()
+                self.assertFalse(self.ui.start_btn.isEnabled())
+                self.assertIsNone(self.ui.applied)
+                self.assertTrue(self.panel.hybrid)
+                cfg, move = self.panel.config(), self.panel.motion()
+                self.assertEqual((cfg, move), (data["config"], data["move"]))
+                self.assertEqual((cfg["rsense_mohm"], cfg["need_sensor"], cfg["diag_stop"]), (110, 1, 1))
+                self.assertEqual(move["pulses"], 64000 if rpm == 150 else 86400)
+                self.assertEqual(move["hold"], 0)
+                self.ui.apply_btn.click()
+                self.assertTrue(self.ui.start_btn.isEnabled(), self.ui.message.text())
+                self.assertEqual(self.ui.link.demo.cfg, cfg)
+                self.assertEqual(self.ui.link.demo.state, 0)
+                self.ui.start_btn.click()
+                self.assertEqual(chopper_name(self.sample_at(1)), "StealthChop")
+                # At 7 s both presets are on the constant-speed plateau.
+                sample = self.sample_at(7)
+                self.assertEqual((chopper_name(sample), sample.rpm1000), ("SpreadCycle", rpm * 1000))
+                end = self.sample_at(16)
+                self.assertEqual((end.state, end.emitted), (0, move["pulses"]))
 
     def test_mode_selection_keeps_wire_schema_and_requires_reapply(self):
         self.assertEqual(self.panel.config(), DEFAULTS)
