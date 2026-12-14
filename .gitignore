@@ -1,0 +1,16 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+/build/
+/dist/
+*.spec
+!/WPDU.spec
+*.log
+/release/
+.venv/
+.env
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,14 @@
+Stepper-Motor_Driver (WPDU)
+SPDX-License-Identifier: CERN-OHL-S-2.0
+
+The original hardware design, firmware, desktop application, tests,
+build scripts and documentation in this project are licensed under the
+CERN Open Hardware Licence Version 2 - Strongly Reciprocal.
+
+The full, unmodified licence, including its disclaimer of warranties
+and limitation of liability in section 6, is in LICENSES/CERN-OHL-S-2.0.txt.
+
+Source Location: https://github.com/DT-DT001/Stepper-Motor_Driver
+
+Third-party components retain their original licences. See
+THIRD_PARTY_NOTICES.md and LICENSES/third-party/.

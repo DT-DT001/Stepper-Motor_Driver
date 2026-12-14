@@ -1,0 +1,9 @@
+* text=auto eol=lf
+LICENSES/** -text
+*.bin binary
+*.exe binary
+*.epro2 binary
+*.pdf binary
+*.png binary
+*.xlsx binary
+*.zip binary
